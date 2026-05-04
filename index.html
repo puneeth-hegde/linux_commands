@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Dev Command Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #13151c;
+  --surface2: #1a1d27;
+  --border: #252836;
+  --border2: #2e3247;
+  --accent: #7c6af7;
+  --accent2: #5eead4;
+  --accent3: #f97316;
+  --text: #e2e4f0;
+  --text2: #8b8fa8;
+  --text3: #555870;
+  --cmd-color: #a5f3c8;
+  --flag-color: #93c5fd;
+  --placeholder-color: #fde68a;
+  --example-color: #fb923c;
+  --success: #34d399;
+  --danger: #f87171;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Syne', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── HEADER ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border2);
+  padding: 20px 24px 16px;
+  position: sticky; top: 0; z-index: 200;
+}
+.header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.logo { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; color: var(--accent); background: rgba(124,106,247,.12); border: 1px solid rgba(124,106,247,.3); padding: 5px 10px; border-radius: 6px; letter-spacing: .02em; }
+.title { font-size: 16px; font-weight: 700; color: var(--text); }
+.badge { font-size: 11px; background: rgba(94,234,212,.1); border: 1px solid rgba(94,234,212,.25); color: var(--accent2); padding: 2px 8px; border-radius: 20px; margin-left: auto; }
+
+.search-wrap { position: relative; }
+#search {
+  width: 100%; padding: 11px 16px 11px 42px;
+  font-family: 'Syne', sans-serif; font-size: 14px;
+  background: var(--bg); border: 1px solid var(--border2); border-radius: 8px;
+  color: var(--text); outline: none; transition: border-color .2s;
+}
+#search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,106,247,.12); }
+#search::placeholder { color: var(--text3); }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; pointer-events: none; }
+.search-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+#count { font-size: 12px; color: var(--text3); }
+
+/* ── LEGEND ── */
+.legend { display: flex; gap: 16px; flex-wrap: wrap; }
+.leg { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text3); }
+.leg-dot { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; padding: 1px 5px; border-radius: 3px; }
+.leg-cmd  { color: var(--cmd-color);         background: rgba(165,243,200,.07); }
+.leg-flag { color: var(--flag-color);        background: rgba(147,197,253,.07); }
+.leg-ph   { color: var(--placeholder-color); background: rgba(253,230,138,.07); }
+.leg-ex   { color: var(--example-color);     background: rgba(249,115,22,.07); }
+
+/* ── LAYOUT ── */
+main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 60px; }
+
+/* ── CATEGORY ── */
+.cat { margin-bottom: 28px; }
+.cat-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px; padding: 0 4px;
+}
+.cat-icon { font-size: 16px; }
+.cat-name { font-size: 13px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .08em; }
+.cat-count { font-size: 11px; color: var(--text3); background: var(--surface2); border: 1px solid var(--border); padding: 1px 7px; border-radius: 20px; }
+
+/* ── COMMAND CARD ── */
+.cmd-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 6px;
+  overflow: hidden;
+  transition: border-color .15s, transform .1s;
+  cursor: pointer;
+}
+.cmd-card:hover { border-color: var(--border2); transform: translateX(2px); }
+.cmd-card:active { transform: translateX(2px) scale(.995); }
+
+.cmd-top {
+  display: flex; align-items: flex-start;
+  gap: 12px; padding: 12px 14px;
+}
+.cmd-syntax {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; line-height: 1.55;
+  flex: 1; min-width: 0;
+  white-space: pre-wrap; word-break: break-all;
+}
+/* syntax coloring */
+.cmd-syntax .t-cmd  { color: var(--cmd-color); font-weight: 600; }
+.cmd-syntax .t-flag { color: var(--flag-color); }
+.cmd-syntax .t-ph   { color: var(--placeholder-color); font-style: italic; }
+.cmd-syntax .t-str  { color: var(--example-color); }
+.cmd-syntax .t-op   { color: var(--text3); }
+
+.cmd-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+.copy-btn {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  background: rgba(124,106,247,.1); border: 1px solid rgba(124,106,247,.25);
+  color: var(--accent); padding: 4px 9px; border-radius: 5px;
+  cursor: pointer; transition: background .15s; white-space: nowrap;
+}
+.copy-btn:hover { background: rgba(124,106,247,.2); }
+.copy-btn.copied { background: rgba(52,211,153,.1); border-color: rgba(52,211,153,.3); color: var(--success); }
+
+.cmd-bottom {
+  border-top: 1px solid var(--border);
+  padding: 8px 14px;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.desc-text { font-size: 12.5px; color: var(--text2); line-height: 1.55; flex: 1; }
+.cmd-note { font-size: 11px; color: var(--text3); font-style: italic; }
+
+/* Example line */
+.cmd-example {
+  background: rgba(249,115,22,.04);
+  border-top: 1px solid rgba(249,115,22,.1);
+  padding: 7px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px; color: var(--example-color);
+}
+.cmd-example::before { content: "e.g. "; color: var(--text3); font-size: 10px; }
+
+/* ── NO RESULTS ── */
+.no-results { text-align: center; padding: 60px 0; color: var(--text3); font-size: 14px; }
+.no-results span { display: block; font-size: 32px; margin-bottom: 12px; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(10px);
+  background: var(--surface2); border: 1px solid var(--accent);
+  color: var(--text); padding: 10px 20px; border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 999;
+  white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media(max-width: 600px) {
+  .cmd-top { flex-direction: column; gap: 8px; }
+  .cmd-right { flex-direction: row; align-items: center; }
+  .legend { gap: 10px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">$ _</div>
+    <div class="title">Linux Command Reference</div>
+    <div class="badge">Developer Edition</div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input id="search" type="text" placeholder="Search by intent… 'kill port', 'undo commit', 'copy file to server', 'compress folder'" autocomplete="off" spellcheck="false" />
+  </div>
+  <div class="search-meta">
+    <div id="count"></div>
+    <div class="legend">
+      <div class="leg"><span class="leg-dot leg-cmd">cmd</span> command</div>
+      <div class="leg"><span class="leg-dot leg-flag">-flag</span> option</div>
+      <div class="leg"><span class="leg-dot leg-ph">&lt;arg&gt;</span> replace this</div>
+      <div class="leg"><span class="leg-dot leg-ex">example</span> real value</div>
+    </div>
+  </div>
+</header>
+
+<main><div id="results"></div></main>
+<div id="toast"></div>
+
+<script>
+const D = [
+
+/* ══════════════════════════════════════════════════════════
+   FILE & DIRECTORY
+══════════════════════════════════════════════════════════ */
+{ cat:"File & Directory", icon:"📁", cmds:[
+  { raw:"ls",                         syn:[["cmd","ls"]],                                                                                 desc:"List files and directories in current folder" },
+  { raw:"ls -la",                     syn:[["cmd","ls"],["flag"," -la"]],                                                                 desc:"List ALL files (including hidden) with permissions, sizes, owner" },
+  { raw:"ls -lh",                     syn:[["cmd","ls"],["flag"," -lh"]],                                                                 desc:"List files with human-readable sizes (KB, MB, GB)" },
+  { raw:"ls -lt",                     syn:[["cmd","ls"],["flag"," -lt"]],                                                                 desc:"List files sorted by modification time, newest first" },
+  { raw:"ls -la /var/log",            syn:[["cmd","ls"],["flag"," -la"],["str"," /var/log"]],                                             desc:"List all files in a specific directory",                          ex:"ls -la /etc/nginx" },
+  { raw:"pwd",                        syn:[["cmd","pwd"]],                                                                                desc:"Print full path of current working directory" },
+  { raw:"cd <directory>",             syn:[["cmd","cd"],["ph"," <directory>"]],                                                          desc:"Change into a directory",                                         ex:"cd /var/www/html" },
+  { raw:"cd ..",                      syn:[["cmd","cd"],["op"," .."]],                                                                   desc:"Go one directory up (parent folder)" },
+  { raw:"cd ~",                       syn:[["cmd","cd"],["op"," ~"]],                                                                    desc:"Go directly to home directory from anywhere" },
+  { raw:"cd -",                       syn:[["cmd","cd"],["op"," -"]],                                                                    desc:"Jump back to the previous directory you were in" },
+  { raw:"mkdir <dir-name>",           syn:[["cmd","mkdir"],["ph"," <dir-name>"]],                                                        desc:"Create a new directory",                                          ex:"mkdir my-project" },
+  { raw:"mkdir -p src/components/ui", syn:[["cmd","mkdir"],["flag"," -p"],["str"," src/components/ui"]],                                 desc:"Create nested directories all at once (no error if exists)",      ex:"mkdir -p api/v1/routes" },
+  { raw:"rm <file>",                  syn:[["cmd","rm"],["ph"," <file>"]],                                                               desc:"Delete a file permanently",                                       ex:"rm old-backup.sql" },
+  { raw:"rm -r <directory>",          syn:[["cmd","rm"],["flag"," -r"],["ph"," <directory>"]],                                           desc:"Delete a directory and ALL its contents recursively",             ex:"rm -r node_modules" },
+  { raw:"rm -rf <directory>",         syn:[["cmd","rm"],["flag"," -rf"],["ph"," <directory>"]],                                          desc:"Force delete — no confirmation, no errors. ⚠ Use carefully!",    ex:"rm -rf dist/" },
+  { raw:"cp <source> <destination>",  syn:[["cmd","cp"],["ph"," <source>"],["ph"," <destination>"]],                                     desc:"Copy a file from source to destination",                          ex:"cp config.env.example config.env" },
+  { raw:"cp -r <src-dir> <dst-dir>",  syn:[["cmd","cp"],["flag"," -r"],["ph"," <src-dir>"],["ph"," <dst-dir>"]],                         desc:"Copy entire directory recursively",                               ex:"cp -r ./templates ./backup-templates" },
+  { raw:"mv <source> <destination>",  syn:[["cmd","mv"],["ph"," <source>"],["ph"," <destination>"]],                                     desc:"Move a file/directory OR rename it",                              ex:"mv server.js app.js" },
+  { raw:"touch <filename>",           syn:[["cmd","touch"],["ph"," <filename>"]],                                                        desc:"Create empty file or update its last-modified timestamp",         ex:"touch .env index.js README.md" },
+  { raw:"find . -name '<pattern>'",   syn:[["cmd","find"],["str"," ."],["flag"," -name"],["ph"," '<pattern>'"]],                         desc:"Search files by name recursively from current dir",               ex:"find . -name '*.log'" },
+  { raw:"find . -type f -name '*.js'",syn:[["cmd","find"],["str"," ."],["flag"," -type f -name"],["str"," '*.js'"]],                     desc:"Find only files (not dirs) matching name pattern",                ex:"find . -type f -name '*.env'" },
+  { raw:"find . -mtime -1",           syn:[["cmd","find"],["str"," ."],["flag"," -mtime"],["str"," -1"]],                                desc:"Find files modified in the last 24 hours" },
+  { raw:"find . -size +50M",          syn:[["cmd","find"],["str"," ."],["flag"," -size"],["str"," +50M"]],                               desc:"Find files larger than 50 megabytes",                             ex:"find /var -size +100M" },
+  { raw:"find . -name '*.log' -delete",syn:[["cmd","find"],["str"," ."],["flag"," -name"],["str"," '*.log'"],["flag"," -delete"]],       desc:"Find and delete all matching files in one command" },
+  { raw:"du -sh <directory>",         syn:[["cmd","du"],["flag"," -sh"],["ph"," <directory>"]],                                          desc:"Show total disk size of a directory in human-readable form",      ex:"du -sh node_modules/" },
+  { raw:"du -sh *",                   syn:[["cmd","du"],["flag"," -sh"],["str"," *"]],                                                   desc:"Show disk usage of every item in the current directory" },
+  { raw:"df -h",                      syn:[["cmd","df"],["flag"," -h"]],                                                                 desc:"Show disk space usage of all mounted filesystems" },
+  { raw:"tree <directory>",           syn:[["cmd","tree"],["ph"," <directory>"]],                                                        desc:"Display full directory tree structure visually",                   ex:"tree src/" },
+  { raw:"tree -L 2 <directory>",      syn:[["cmd","tree"],["flag"," -L 2"],["ph"," <directory>"]],                                       desc:"Show directory tree limited to 2 levels deep",                    ex:"tree -L 2 ." },
+]},
+
+/* ══════════════════════════════════════════════════════════
+   FILE VIEWING & EDITING
+══════════════════════════════════════════════════════════ */
+{ cat:"File Viewing & Editing", icon:"📄", cmds:[
+  { raw:"cat <file>",                           syn:[["cmd","cat"],["ph"," <file>"]],                                                         desc:"Print entire file contents to terminal",                               ex:"cat package.json" },
+  { raw:"cat -n <file>",                        syn:[["cmd","cat"],["flag"," -n"],["ph"," <file>"]],                                          desc:"Print file with line numbers shown",                                   ex:"cat -n app.js" },
+  { raw:"less <file>",                          syn:[["cmd","less"],["ph"," <file>"]],                                                        desc:"View large file with scrolling — press q to quit, / to search",        ex:"less /var/log/syslog" },
+  { raw:"head <file>",                          syn:[["cmd","head"],["ph"," <file>"]],                                                        desc:"Show first 10 lines of a file",                                        ex:"head error.log" },
+  { raw:"head -n <N> <file>",                   syn:[["cmd","head"],["flag"," -n"],["ph"," <N>"],["ph"," <file>"]],                           desc:"Show first N lines of a file",                                         ex:"head -n 50 access.log" },
+  { raw:"tail <file>",                          syn:[["cmd","tail"],["ph"," <file>"]],                                                        desc:"Show last 10 lines of a file",                                         ex:"tail error.log" },
+  { raw:"tail -n <N> <file>",                   syn:[["cmd","tail"],["flag"," -n"],["ph"," <N>"],["ph"," <file>"]],                           desc:"Show last N lines of a file",                                          ex:"tail -n 100 app.log" },
+  { raw:"tail -f <file>",                       syn:[["cmd","tail"],["flag"," -f"],["ph"," <file>"]],                                         desc:"Follow file live — new lines appear in real-time (great for logs)",    ex:"tail -f /var/log/nginx/error.log" },
+  { raw:"tail -f <file> | grep '<pattern>'",    syn:[["cmd","tail"],["flag"," -f"],["ph"," <file>"],["op"," | "],["cmd","grep"],["ph"," '<pattern>'"]],  desc:"Follow logs AND filter to show only matching lines",            ex:"tail -f app.log | grep 'ERROR'" },
+  { raw:"wc -l <file>",                         syn:[["cmd","wc"],["flag"," -l"],["ph"," <file>"]],                                           desc:"Count total number of lines in a file",                                ex:"wc -l data.csv" },
+  { raw:"nano <file>",                          syn:[["cmd","nano"],["ph"," <file>"]],                                                        desc:"Open file in beginner-friendly terminal editor (Ctrl+O save, Ctrl+X exit)", ex:"nano .env" },
+  { raw:"vim <file>",                           syn:[["cmd","vim"],["ph"," <file>"]],                                                        desc:"Open file in vim (i=insert, Esc=normal, :wq=save+quit, :q!=quit no save)", ex:"vim nginx.conf" },
+  { raw:"diff <file1> <file2>",                 syn:[["cmd","diff"],["ph"," <file1>"],["ph"," <file2>"]],                                     desc:"Show line-by-line differences between two files",                      ex:"diff config.old config.new" },
+  { raw:"diff -u <file1> <file2>",              syn:[["cmd","diff"],["flag"," -u"],["ph"," <file1>"],["ph"," <file2>"]],                      desc:"Unified diff format — the standard used in patches and PRs",           ex:"diff -u old.js new.js" },
+  { raw:"sort <file>",                          syn:[["cmd","sort"],["ph"," <file>"]],                                                        desc:"Sort all lines alphabetically",                                        ex:"sort names.txt" },
+  { raw:"sort -rn <file>",                      syn:[["cmd","sort"],["flag"," -rn"],["ph"," <file>"]],                                        desc:"Sort numerically in reverse order (largest first)",                    ex:"sort -rn scores.txt" },
+  { raw:"sort -u <file>",                       syn:[["cmd","sort"],["flag"," -u"],["ph"," <file>"]],                                         desc:"Sort and remove duplicate lines at the same time" },
+  { raw:"uniq -c <file>",                       syn:[["cmd","uniq"],["flag"," -c"],["ph"," <file>"]],                                         desc:"Count occurrences of each line (use after sort)" },
+  { raw:"sed 's/<old>/<new>/g' <file>",         syn:[["cmd","sed"],["str"," 's/"],["ph","<old>"],["op","/"],["ph","<new>"],["str","/g'"],["ph"," <file>"]],  desc:"Replace all occurrences of text and print result",          ex:"sed 's/localhost/127.0.0.1/g' config.js" },
+  { raw:"sed -i 's/<old>/<new>/g' <file>",      syn:[["cmd","sed"],["flag"," -i"],["str"," 's/"],["ph","<old>"],["op","/"],["ph","<new>"],["str","/g'"],["ph"," <file>"]],  desc:"Replace text IN the file directly (modifies file on disk)", ex:"sed -i 's/3000/8080/g' server.js" },
+  { raw:"awk '{print $<N>}' <file>",            syn:[["cmd","awk"],["str"," '{print $"],["ph","<N>"],["str","}'"],["ph"," <file>"]],           desc:"Print Nth column/field of each line (space-separated)",                ex:"awk '{print $2}' access.log" },
+  { raw:"awk -F'<sep>' '{print $<N>}' <file>", syn:[["cmd","awk"],["flag"," -F'"],["ph","<sep>"],["str","'"],["str"," '{print $"],["ph","<N>"],["str","}'"],["ph"," <file>"]],  desc:"Print column using custom field separator",                 ex:"awk -F',' '{print $3}' data.csv" },
+  { raw:"cut -d'<sep>' -f<N> <file>",          syn:[["cmd","cut"],["flag"," -d'"],["ph","<sep>"],["str","'"],["flag"," -f"],["ph","<N>"],["ph"," <file>"]],  desc:"Extract specific column from delimited file",               ex:"cut -d':' -f1 /etc/passwd" },
+  { raw:"tee <file>",                           syn:[["cmd","tee"],["ph"," <file>"]],                                                         desc:"Write stdin to BOTH a file and stdout simultaneously",                 ex:"npm install 2>&1 | tee install.log" },
+]},
+
+/* ══════════════════════════════════════════════════════════
+   SEARCH & TEXT PROCESSING
+══════════════════════════════════════════════════════════ */
+{ cat:"Search & Text Processing", icon:"🔍", cmds:[
+  { raw:"grep '<pattern>' <file>",              syn:[["cmd","grep"],["ph"," '<pattern>'"],["ph"," <file>"]],                                  desc:"Search for a pattern inside a file",                                   ex:"grep 'ERROR' app.log" },
+  { raw:"grep -r '<pattern>' <directory>",      syn:[["cmd","grep"],["flag"," -r"],["ph"," '<pattern>'"],["ph"," <directory>"]],              desc:"Search recursively through all files in a directory",                  ex:"grep -r 'TODO' ./src" },
+  { raw:"grep -ri '<pattern>' <directory>",     syn:[["cmd","grep"],["flag"," -ri"],["ph"," '<pattern>'"],["ph"," <directory>"]],             desc:"Recursive AND case-insensitive search",                                ex:"grep -ri 'api_key' ." },
+  { raw:"grep -rn '<pattern>' <directory>",     syn:[["cmd","grep"],["flag"," -rn"],["ph"," '<pattern>'"],["ph"," <directory>"]],             desc:"Recursive search showing filename + line number for each match",       ex:"grep -rn 'console.log' src/" },
+  { raw:"grep -v '<pattern>' <file>",           syn:[["cmd","grep"],["flag"," -v"],["ph"," '<pattern>'"],["ph"," <file>"]],                   desc:"Show lines that do NOT match the pattern (invert match)",              ex:"grep -v '#' config.conf" },
+  { raw:"grep -l '<pattern>' <directory>",      syn:[["cmd","grep"],["flag"," -l"],["ph"," '<pattern>'"],["ph"," <directory>"]],              desc:"List only the filenames containing a match (not the lines)",           ex:"grep -rl 'password' ." },
+  { raw:"grep -c '<pattern>' <file>",           syn:[["cmd","grep"],["flag"," -c"],["ph"," '<pattern>'"],["ph"," <file>"]],                   desc:"Count number of matching lines",                                       ex:"grep -c 'POST' access.log" },
+  { raw:"grep -A <N> '<pattern>' <file>",       syn:[["cmd","grep"],["flag"," -A"],["ph"," <N>"],["ph"," '<pattern>'"],["ph"," <file>"]],     desc:"Show N lines AFTER each match for context",                            ex:"grep -A 5 'Exception' error.log" },
+  { raw:"grep -B <N> '<pattern>' <file>",       syn:[["cmd","grep"],["flag"," -B"],["ph"," <N>"],["ph"," '<pattern>'"],["ph"," <file>"]],     desc:"Show N lines BEFORE each match for context",                           ex:"grep -B 3 'FATAL' app.log" },
+  { raw:"grep -E '<pat1>|<pat2>' <file>",       syn:[["cmd","grep"],["flag"," -E"],["ph"," '<pat1>"],["op","|"],["ph","<pat2>'"],["ph"," <file>"]],  desc:"Match multiple patterns using extended regex",                  ex:"grep -E 'ERROR|WARN|FATAL' app.log" },
+  { raw:"grep --include='*.<ext>' -r '<pat>'",  syn:[["cmd","grep"],["flag"," --include='*."],["ph","<ext>"],["str","'"],["flag"," -r"],["ph"," '<pat>'"]],  desc:"Search only in files with specific extension",             ex:"grep --include='*.py' -r 'import os'" },
+  { raw:"rg '<pattern>'",                       syn:[["cmd","rg"],["ph"," '<pattern>'"]],                                                    desc:"Ripgrep — faster than grep, respects .gitignore automatically",        ex:"rg 'useState' src/" },
+  { raw:"rg '<pattern>' -t <filetype>",         syn:[["cmd","rg"],["ph"," '<pattern>'"],["flag"," -t"],["ph"," <filetype>"]],                 desc:"Ripgrep limited to specific file type",                                ex:"rg 'fetch(' -t js" },
+]},
+
+/* ══════════════════════════════════════════════════════════
+   PERMISSIONS & OWNERSHIP
+══════════════════════════════════════════════════════════ */
+{ cat:"Permissions & Ownership", icon:"🔐", cmds:[
+  { raw:"ls -l",                                syn:[["cmd","ls"],["flag"," -l"]],                                                            desc:"View permissions, owner, group, size of every file" },
+  { raw:"chmod +x <file>",                      syn:[["cmd","chmod"],["flag"," +x"],["ph"," <file>"]],                                       desc:"Make a script or binary executable",                                   ex:"chmod +x deploy.sh" },
+  { raw:"chmod 755 <file>",                     syn:[["cmd","chmod"],["str"," 755"],["ph"," <file>"]],                                       desc:"rwxr-xr-x — owner can do all, others can read+execute",                ex:"chmod 755 /usr/local/bin/mytool" },
+  { raw:"chmod 644 <file>",                     syn:[["cmd","chmod"],["str"," 644"],["ph"," <file>"]],                                       desc:"rw-r--r-- — standard for config and text files",                       ex:"chmod 644 index.html" },
+  { raw:"chmod 600 <file>",                     syn:[["cmd","chmod"],["str"," 600"],["ph"," <file>"]],                                       desc:"rw------- — owner read/write only. Required for SSH keys",             ex:"chmod 600 ~/.ssh/id_rsa" },
+  { raw:"chmod -R 755 <directory>",             syn:[["cmd","chmod"],["flag"," -R 755"],["ph"," <directory>"]],                              desc:"Set permissions recursively on all files in a directory",              ex:"chmod -R 755 public/" },
+  { raw:"chown <user>:<group> <file>",          syn:[["cmd","chown"],["ph"," <user>"],["op",":"],["ph","<group>"],["ph"," <file>"]],          desc:"Change owner and group of a file",                                     ex:"chown www-data:www-data index.php" },
+  { raw:"chown -R <user>:<group> <directory>",  syn:[["cmd","chown"],["flag"," -R"],["ph"," <user>"],["op",":"],["ph","<group>"],["ph"," <directory>"]],  desc:"Recursively change ownership of entire directory",          ex:"chown -R ubuntu:ubuntu /var/www" },
+  { raw:"stat <file>",                          syn:[["cmd","stat"],["ph"," <file>"]],                                                       desc:"Show detailed info: permissions, owner, size, timestamps",             ex:"stat ~/.ssh/id_rsa" },
+  { raw:"sudo <command>",                       syn:[["cmd","sudo"],["ph"," <command>"]],                                                    desc:"Run a command as root (superuser)",                                     ex:"sudo systemctl restart nginx" },
+  { raw:"sudo -i",                              syn:[["cmd","sudo"],["flag"," -i"]],                                                         desc:"Switch to root shell session" },
+  { raw:"su - <username>",                      syn:[["cmd","su"],["flag"," -"],["ph"," <username>"]],                                       desc:"Switch to another user account with their environment",                ex:"su - deploy" },
+  { raw:"whoami",                               syn:[["cmd","whoami"]],                                                                      desc:"Print the currently logged-in username" },
+  { raw:"id",                                   syn:[["cmd","id"]],                                                                          desc:"Show current user UID, GID, and all group memberships" },
+  { raw:"groups <user>",                        syn:[["cmd","groups"],["ph"," <user>"]],                                                     desc:"List all groups a user belongs to",                                    ex:"groups ubuntu" },
+]},
+
+/* ══════════════════════════════════════════════════════════
+   PROCESS MANAGEMENT
+══════════════════════════════════════════════════════════ */
+{ cat:"Process Management", icon:"⚙️", cmds:[
+  { raw:"ps aux",                               syn:[["cmd","ps"],["flag"," aux"]],                                                          desc:"List ALL running processes with PID, CPU%, memory%, command" },
+  { raw:"ps aux | grep '<name>'",               syn:[["cmd","ps"],["flag"," aux"],["op"," | "],["cmd","grep"],["ph"," '<name>'"]],            desc:"Find a running process by its name",                                   ex:"ps aux | grep nginx" },
+  { raw:"top",                                  syn:[["cmd","top"]],                                                                         desc:"Interactive real-time process monitor — press q to quit, k to kill" },
+  { raw:"htop",                                 syn:[["cmd","htop"]],                                                                        desc:"Better visual process manager (install: sudo apt install htop)" },
+  { raw:"kill <PID>",                           syn:[["cmd","kill"],["ph"," <PID>"]],                                                        desc:"Gracefully stop process by PID (sends SIGTERM)",                       ex:"kill 3241" },
+  { raw:"kill -9 <PID>",                        syn:[["cmd","kill"],["flag"," -9"],["ph"," <PID>"]],                                         desc:"Force kill process immediately — no cleanup (SIGKILL)",                ex:"kill -9 3241" },
+  { raw:"pkill '<name>'",                       syn:[["cmd","pkill"],["ph"," '<name>'"]],                                                    desc:"Kill all processes matching a name pattern",                           ex:"pkill node" },
+  { raw:"pgrep '<name>'",                       syn:[["cmd","pgrep"],["ph"," '<name>'"]],                                                    desc:"Get PID(s) of process by name without killing",                        ex:"pgrep postgres" },
+  { raw:"lsof -i :<port>",                      syn:[["cmd","lsof"],["flag"," -i :"],["ph","<port>"]],                                       desc:"Show which process is using a specific port",                          ex:"lsof -i :3000" },
+  { raw:"fuser -k <port>/tcp",                  syn:[["cmd","fuser"],["flag"," -k"],["ph"," <port>"],["str","/tcp"]],                        desc:"Kill the process occupying a TCP port in one command",                 ex:"fuser -k 8080/tcp" },
+  { raw:"nohup <command> &",                    syn:[["cmd","nohup"],["ph"," <command>"],["op"," &"]],                                       desc:"Run command in background that survives terminal close",                ex:"nohup python3 server.py &" },
+  { raw:"<command> &",                          syn:[["ph","<command>"],["op"," &"]],                                                        desc:"Run any command as a background job in current shell",                 ex:"npm run dev &" },
+  { raw:"jobs",                                 syn:[["cmd","jobs"]],                                                                        desc:"List all background jobs in current shell session" },
+  { raw:"fg %<N>",                              syn:[["cmd","fg"],["ph"," %<N>"]],                                                           desc:"Bring background job number N to foreground",                          ex:"fg %1" },
+  { raw:"bg %<N>",                              syn:[["cmd","bg"],["ph"," %<N>"]],                                                           desc:"Resume suspended job number N in background",                          ex:"bg %1" },
+  { raw:"nice -n <priority> <command>",         syn:[["cmd","nice"],["flag"," -n"],["ph"," <priority>"],["ph"," <command>"]],                 desc:"Run command with lower CPU priority (-20=high, 19=low)",               ex:"nice -n 10 make build" },
+  { raw:"strace -p <PID>",                      syn:[["cmd","strace"],["flag"," -p"],["ph"," <PID>"]],                                       desc:"Attach to running process and trace all system calls",                 ex:"strace -p 4512" },
+]},
+
+/* ══════════════════════════════════════════════════════════
+   NETWORKING
+══════════════════════════════════════════════════════════ */
+{ cat:"Networking", icon:"🌐", cmds:[
+  { raw:"ping -c 4 <host>",                     syn:[["cmd","ping"],["flag"," -c 4"],["ph"," <host>"]],                                      desc:"Send 4 ICMP packets to test connectivity",                             ex:"ping -c 4 google.com" },
+  { raw:"curl <url>",                           syn:[["cmd","curl"],["ph"," <url>"]],                                                        desc:"Fetch URL content and print to terminal",                              ex:"curl https://api.github.com" },
+  { raw:"curl -O <url>",                        syn:[["cmd","curl"],["flag"," -O"],["ph"," <url>"]],                                         desc:"Download file saving with its original filename",                      ex:"curl -O https://example.com/file.tar.gz" },
+  { raw:"curl -o <filename> <url>",             syn:[["cmd","curl"],["flag"," -o"],["ph"," <filename>"],["ph"," <url>"]],                     desc:"Download file and save with a custom filename",                        ex:"curl -o app.tar.gz https://example.com/v2.tar.gz" },
+  { raw:"curl -L <url>",                        syn:[["cmd","curl"],["flag"," -L"],["ph"," <url>"]],                                         desc:"Follow HTTP redirects automatically",                                  ex:"curl -L http://github.com/user/repo" },
+  { raw:"curl -X POST -H 'Content-Type: application/json' -d '<json>' <url>", syn:[["cmd","curl"],["flag"," -X POST"],["flag"," -H 'Content-Type: application/json'"],["flag"," -d"],["ph"," '<json>'"],["ph"," <url>"]],  desc:"Send JSON POST request", ex:"curl -X POST -H 'Content-Type: application/json' -d '{\"key\":\"val\"}' http://localhost:3000/api" },
+  { raw:"curl -u <user>:<password> <url>",      syn:[["cmd","curl"],["flag"," -u"],["ph"," <user>"],["op",":"],["ph","<password>"],["ph"," <url>"]],  desc:"Make HTTP request with Basic auth",                             ex:"curl -u admin:secret https://api.example.com/data" },
+  { raw:"curl -I <url>",                        syn:[["cmd","curl"],["flag"," -I"],["ph"," <url>"]],                                         desc:"Fetch only HTTP headers (HEAD request)",                               ex:"curl -I https://google.com" },
+  { raw:"curl -sk <url>",                       syn:[["cmd","curl"],["flag"," -sk"],["ph"," <url>"]],                                        desc:"Silent mode + skip SSL cert verification (useful for dev)",             ex:"curl -sk https://localhost:8443/health" },
+  { raw:"wget <url>",                           syn:[["cmd","wget"],["ph"," <url>"]],                                                        desc:"Download a file to current directory",                                 ex:"wget https://example.com/installer.sh" },
+  { raw:"ssh <user>@<host>",                    syn:[["cmd","ssh"],["ph"," <user>"],["op","@"],["ph","<host>"]],                              desc:"Connect to remote server via SSH",                                     ex:"ssh ubuntu@192.168.1.10" },
+  { raw:"ssh -p <port> <user>@<host>",          syn:[["cmd","ssh"],["flag"," -p"],["ph"," <port>"],["ph"," <user>"],["op","@"],["ph","<host>"]],  desc:"SSH to server on a custom port",                                   ex:"ssh -p 2222 deploy@myserver.com" },
+  { raw:"ssh -i <key.pem> <user>@<host>",       syn:[["cmd","ssh"],["flag"," -i"],["ph"," <key.pem>"],["ph"," <user>"],["op","@"],["ph","<host>"]],  desc:"SSH using a specific private key file",                         ex:"ssh -i ~/.ssh/aws-key.pem ec2-user@54.12.0.1" },
+  { raw:"ssh -L <localport>:localhost:<remoteport> <user>@<host>", syn:[["cmd","ssh"],["flag"," -L"],["ph"," <localport>:localhost:<remoteport>"],["ph"," <user>@<host>"]],  desc:"SSH port forwarding — tunnel remote port to local",     ex:"ssh -L 5432:localhost:5432 ubuntu@myserver.com" },
+  { raw:"scp <source-file> <user>@<host>:<destination-path>",  syn:[["cmd","scp"],["ph"," <source-file>"],["ph"," <user>@<host>"],["op",":"],["ph","<destination-path>"]],  desc:"Upload file to remote server via SCP",               ex:"scp dist.zip ubuntu@server.com:/var/www/" },
+  { raw:"scp -r <source-dir> <user>@<host>:<dest-path>",       syn:[["cmd","scp"],["flag"," -r"],["ph"," <source-dir>"],["ph"," <user>@<host>"],["op",":"],["ph","<dest-path>"]],  desc:"Upload entire directory to remote server",           ex:"scp -r ./build ubuntu@server.com:/var/www/app" },
+  { raw:"scp <user>@<host>:<remote-file> <local-dest>",        syn:[["cmd","scp"],["ph"," <user>@<host>"],["op",":"],["ph","<remote-file>"],["ph"," <local-dest>"]],  desc:"Download file FROM remote server",                       ex:"scp ubuntu@server.com:/var/log/app.log ." },
+  { raw:"rsync -avz <source>/ <user>@<host>:<dest>",           syn:[["cmd","rsync"],["flag"," -avz"],["ph"," <source>/"],["ph"," <user>@<host>"],["op",":"],["ph","<dest>"]],  desc:"Sync directory to remote — only transfers changes",       ex:"rsync -avz ./dist/ ubuntu@server.com:/var/www/app" },
+  { raw:"rsync -avz --delete <src>/ <dst>/",                   syn:[["cmd","rsync"],["flag"," -avz --delete"],["ph"," <src>/"],["ph"," <dst>/"]],  desc:"Sync and also delete files in dest that are not in source" },
+  { raw:"ss -tulpn",                            syn:[["cmd","ss"],["flag"," -tulpn"]],                                                       desc:"List all open/listening ports with PID (modern netstat)" },
+  { raw:"netstat -tulpn",                       syn:[["cmd","netstat"],["flag"," -tulpn"]],                                                  desc:"List all listening ports and the processes using them" },
+  { raw:"ip addr",                              syn:[["cmd","ip"],["flag"," addr"]],                                                         desc:"Show all network interfaces and their IP addresses" },
+  { raw:"nslookup <domain>",                    syn:[["cmd","nslookup"],["ph"," <domain>"]],                                                 desc:"Query DNS records for a domain",                                       ex:"nslookup google.com" },
+  { raw:"dig <domain>",                         syn:[["cmd","dig"],["ph"," <domain>"]],                                                      desc:"Detailed DNS lookup showing all record types",                         ex:"dig +short api.example.com" },
+  { raw:"traceroute <host>",                    syn:[["cmd","traceroute"],["ph"," <host>"]],                                                 desc:"Show every network hop from your machine to the host",                 ex:"traceroute 8.8.8.8" },
+  { raw:"nc -zv <host> <port>",                 syn:[["cmd","nc"],["flag"," -zv"],["ph"," <host>"],["ph"," <port>"]],                        desc:"Test if a remote TCP port is open and reachable",                      ex:"nc -zv db.server.com 5432" },
+  { raw:"nmap -sV <host>",                      syn:[["cmd","nmap"],["flag"," -sV"],["ph"," <host>"]],                                       desc:"Scan open ports and detect service versions on a host",                ex:"nmap -sV 192.168.1.1" },
+]},
+
+/* ══════════════════════════════════════════════════════════
+   COMPRESSION & ARCHIVES
+══════════════════════════════════════════════════════════ */
+{ cat:"Compression & Archives", icon:"📦", cmds:[
+  { raw:"tar -czf <name>.tar.gz <source>",      syn:[["cmd","tar"],["flag"," -czf"],["ph"," <name>.tar.gz"],["ph"," <source>"]],             desc:"Create compressed .tar.gz archive from directory/files",               ex:"tar -czf backup.tar.gz ./dist" },
+  { raw:"tar -xzf <file>.tar.gz",               syn:[["cmd","tar"],["flag"," -xzf"],["ph"," <file>.tar.gz"]],                               desc:"Extract .tar.gz archive into current directory",                       ex:"tar -xzf release.tar.gz" },
+  { raw:"tar -xzf <file>.tar.gz -C <dest>",     syn:[["cmd","tar"],["flag"," -xzf"],["ph"," <file>.tar.gz"],["flag"," -C"],["ph"," <dest>"]],  desc:"Extract .tar.gz to a specific destination directory",               ex:"tar -xzf app.tar.gz -C /opt/myapp" },
+  { raw:"tar -tzf <file>.tar.gz",               syn:[["cmd","tar"],["flag"," -tzf"],["ph"," <file>.tar.gz"]],                               desc:"List all contents of a .tar.gz without extracting it",                 ex:"tar -tzf backup.tar.gz" },
+  { raw:"zip -r <name>.zip <source>",           syn:[["cmd","zip"],["flag"," -r"],["ph"," <name>.zip"],["ph"," <source>"]],                  desc:"Create a zip archive from a directory recursively",                    ex:"zip -r website.zip public/" },
+  { raw:"unzip <file>.zip",                     syn:[["cmd","unzip"],["ph"," <file>.zip"]],                                                  desc:"Extract all contents of a zip archive",                                ex:"unzip release.zip" },
+  { raw:"unzip <file>.zip -d <dest>",           syn:[["cmd","unzip"],["ph"," <file>.zip"],["flag"," -d"],["ph"," <dest>"]],                  desc:"Extract zip to a specific directory",                                  ex:"unzip app.zip -d /opt/app" },
+  { raw:"unzip -l <file>.zip",                  syn:[["cmd","unzip"],["flag"," -l"],["ph"," <file>.zip"]],                                   desc:"List contents of zip archive without extracting",                      ex:"unzip -l backup.zip" },
+  { raw:"gzip <file>",                          syn:[["cmd","gzip"],["ph"," <file>"]],                                                       desc:"Compress file with gzip — replaces original with .gz",                 ex:"gzip large-dump.sql" },
+  { raw:"gzip -k <file>",                       syn:[["cmd","gzip"],["flag"," -k"],["ph"," <file>"]],                                        desc:"Compress file AND keep the original",                                  ex:"gzip -k database.sql" },
+  { raw:"gunzip <file>.gz",                     syn:[["cmd","gunzip"],["ph"," <file>.gz"]],                                                  desc:"Decompress a .gz file",                                                ex:"gunzip dump.sql.gz" },
+]},
+
+/* ══════════════════════════════════════════════════════════
+   PACKAGE MANAGEMENT
+══════════════════════════════════════════════════════════ */
+{ cat:"Package Management", icon:"📥", cmds:[
+  { raw:"apt update && apt upgrade -y",         syn:[["cmd","apt"],["flag"," update"],["op"," && "],["cmd","apt"],["flag"," upgrade"],["str"," -y"]],  desc:"Refresh package index then upgrade all packages (Debian/Ubuntu)",  ex:"sudo apt update && sudo apt upgrade -y" },
+  { raw:"apt install <package>",                syn:[["cmd","apt"],["flag"," install"],["ph"," <package>"]],                                 desc:"Install a package (Debian/Ubuntu)",                                    ex:"sudo apt install nginx curl git" },
+  { raw:"apt remove <package>",                 syn:[["cmd","apt"],["flag"," remove"],["ph"," <package>"]],                                  desc:"Remove a package (keeps config files)",                                ex:"sudo apt remove apache2" },
+  { raw:"apt purge <package>",                  syn:[["cmd","apt"],["flag"," purge"],["ph"," <package>"]],                                   desc:"Remove package AND all its configuration files",                       ex:"sudo apt purge mysql-server" },
+  { raw:"apt autoremove",                       syn:[["cmd","apt"],["flag"," autoremove"]],                                                  desc:"Remove packages no longer needed as dependencies" },
+  { raw:"apt search <package>",                 syn:[["cmd","apt"],["flag"," search"],["ph"," <package>"]],                                  desc:"Search for packages by name or description",                           ex:"apt search nodejs" },
+  { raw:"dpkg -l | grep <package>",             syn:[["cmd","dpkg"],["flag"," -l"],["op"," | "],["cmd","grep"],["ph"," <package>"]],          desc:"Check if a specific package is installed",                             ex:"dpkg -l | grep nginx" },
+  { raw:"dnf install <package>",                syn:[["cmd","dnf"],["flag"," install"],["ph"," <package>"]],                                 desc:"Install a package (Fedora / RHEL 8+)",                                 ex:"sudo dnf install postgresql" },
+  { raw:"pip install <package>",                syn:[["cmd","pip"],["flag"," install"],["ph"," <package>"]],                                 desc:"Install a Python package",                                             ex:"pip install requests flask" },
+  { raw:"pip install -r requirements.txt",      syn:[["cmd","pip"],["flag"," install -r"],["str"," requirements.txt"]],                      desc:"Install all Python packages from requirements file" },
+  { raw:"pip install <package>==<version>",     syn:[["cmd","pip"],["flag"," install"],["ph"," <package>"],["op","=="],["ph","<version>"]],  desc:"Install a specific version of a Python package",                       ex:"pip install django==4.2.0" },
+  { raw:"pip freeze > requirements.txt",        syn:[["cmd","pip"],["flag"," freeze"],["op"," > "],["str","requirements.txt"]],              desc:"Export all installed packages to requirements file" },
+  { raw:"pip list --outdated",                  syn:[["cmd","pip"],["flag"," list --outdated"]],                                             desc:"List all Python packages that have newer versions available" },
+  { raw:"npm install",                          syn:[["cmd","npm"],["flag"," install"]],                                                     desc:"Install all dependencies listed in package.json" },
+  { raw:"npm install <package>",                syn:[["cmd","npm"],["flag"," install"],["ph"," <package>"]],                                 desc:"Install a Node.js package and add to package.json",                   ex:"npm install axios express" },
+  { raw:"npm install -D <package>",             syn:[["cmd","npm"],["flag"," install -D"],["ph"," <package>"]],                              desc:"Install as devDependency",                                             ex:"npm install -D jest typescript eslint" },
+  { raw:"npm install -g <package>",             syn:[["cmd","npm"],["flag"," install -g"],["ph"," <package>"]],                              desc:"Install package globally (available system-wide)",                     ex:"npm install -g pm2 nodemon" },
+  { raw:"npm uninstall <package>",              syn:[["cmd","npm"],["flag"," uninstall"],["ph"," <package>"]],                               desc:"Remove a package from project and package.json",                       ex:"npm uninstall lodash" },
+  { raw:"npm run <script>",                     syn:[["cmd","npm"],["flag"," run"],["ph"," <script>"]],                                      desc:"Run a script defined in package.json scripts",                         ex:"npm run build" },
+  { raw:"npm list --depth=0",                   syn:[["cmd","npm"],["flag"," list --depth=0"]],                                              desc:"List all top-level installed packages (not nested deps)" },
+  { raw:"npm outdated",                         syn:[["cmd","npm"],["flag"," outdated"]],                                                    desc:"Show all packages with newer versions available" },
+  { raw:"npm audit fix",                        syn:[["cmd","npm"],["flag"," audit fix"]],                                                   desc:"Auto-fix known security vulnerabilities in dependencies" },
+  { raw:"npx <package> <args>",                 syn:[["cmd","npx"],["ph"," <package>"],["ph"," <args>"]],                                    desc:"Run a package without installing it globally",                         ex:"npx create-react-app my-app" },
+  { raw:"yarn add <package>",                   syn:[["cmd","yarn"],["flag"," add"],["ph"," <package>"]],                                    desc:"Add a dependency with Yarn",                                           ex:"yarn add react react-dom" },
+  { raw:"cargo install <package>",              syn:[["cmd","cargo"],["flag"," install"],["ph"," <package>"]],                               desc:"Install a Rust binary via Cargo",                                      ex:"cargo install ripgrep" },
+]},
+
+/* ══════════════════════════════════════════════════════════
+   GIT & VERSION CONTROL
+══════════════════════════════════════════════════════════ */
+{ cat:"Git & Version Control", icon:"🌿", cmds:[
+  { raw:"git init",                                       syn:[["cmd","git"],["flag"," init"]],                                                                                     desc:"Initialize new git repo in current directory" },
+  { raw:"git clone <url>",                                syn:[["cmd","git"],["flag"," clone"],["ph"," <url>"]],                                                                     desc:"Clone remote repository to local machine",                                 ex:"git clone https://github.com/user/repo.git" },
+  { raw:"git clone <url> <folder-name>",                  syn:[["cmd","git"],["flag"," clone"],["ph"," <url>"],["ph"," <folder-name>"]],                                             desc:"Clone into a specific folder name",                                        ex:"git clone https://github.com/org/project.git myapp" },
+  { raw:"git clone --depth 1 <url>",                      syn:[["cmd","git"],["flag"," clone --depth 1"],["ph"," <url>"]],                                                           desc:"Shallow clone — only latest commit, much faster for large repos" },
+  { raw:"git status",                                     syn:[["cmd","git"],["flag"," status"]],                                                                                   desc:"Show all modified, staged, and untracked files" },
+  { raw:"git add <file>",                                 syn:[["cmd","git"],["flag"," add"],["ph"," <file>"]],                                                                      desc:"Stage a specific file for the next commit",                                ex:"git add src/app.js" },
+  { raw:"git add .",                                      syn:[["cmd","git"],["flag"," add"],["str"," ."]],                                                                          desc:"Stage ALL changed files in current directory" },
+  { raw:"git add -p",                                     syn:[["cmd","git"],["flag"," add -p"]],                                                                                   desc:"Interactively choose which changes to stage (hunk by hunk)" },
+  { raw:"git commit -m '<message>'",                      syn:[["cmd","git"],["flag"," commit -m"],["ph"," '<message>'"]],                                                           desc:"Commit staged changes with a message",                                     ex:"git commit -m 'feat: add login endpoint'" },
+  { raw:"git commit --amend -m '<new message>'",          syn:[["cmd","git"],["flag"," commit --amend -m"],["ph"," '<new message>'"]],                                               desc:"Rewrite last commit message (before pushing)",                             ex:"git commit --amend -m 'fix: correct typo in README'" },
+  { raw:"git log --oneline",                              syn:[["cmd","git"],["flag"," log --oneline"]],                                                                             desc:"Compact commit history — one line per commit" },
+  { raw:"git log --oneline --graph --all",                syn:[["cmd","git"],["flag"," log --oneline --graph --all"]],                                                               desc:"Visual branch graph of all branches in terminal" },
+  { raw:"git log --author='<name>'",                      syn:[["cmd","git"],["flag"," log --author="],["ph","'<name>'"]],                                                           desc:"Show commits only by a specific author",                                   ex:"git log --author='Alice'" },
+  { raw:"git log --since='<date>' --until='<date>'",      syn:[["cmd","git"],["flag"," log --since="],["ph","'<date>'"],["flag"," --until="],["ph","'<date>'"]],                      desc:"Show commits within a date range",                                         ex:"git log --since='2024-01-01' --until='2024-06-30'" },
+  { raw:"git diff",                                       syn:[["cmd","git"],["flag"," diff"]],                                                                                     desc:"Show all unstaged changes in working directory" },
+  { raw:"git diff --staged",                              syn:[["cmd","git"],["flag"," diff --staged"]],                                                                             desc:"Show changes staged for the next commit" },
+  { raw:"git diff <branch1>..<branch2>",                  syn:[["cmd","git"],["flag"," diff"],["ph"," <branch1>"],["op",".."],["ph","<branch2>"]],                                   desc:"Compare differences between two branches",                                 ex:"git diff main..feature/login" },
+  { raw:"git branch",                                     syn:[["cmd","git"],["flag"," branch"]],                                                                                   desc:"List all local branches (* = current)" },
+  { raw:"git branch -a",                                  syn:[["cmd","git"],["flag"," branch -a"]],                                                                                desc:"List ALL branches including remote ones" },
+  { raw:"git branch <branch-name>",                       syn:[["cmd","git"],["flag"," branch"],["ph"," <branch-name>"]],                                                            desc:"Create a new branch (doesn't switch to it)",                               ex:"git branch feature/user-auth" },
+  { raw:"git switch -c <branch-name>",                    syn:[["cmd","git"],["flag"," switch -c"],["ph"," <branch-name>"]],                                                         desc:"Create AND switch to a new branch",                                        ex:"git switch -c feature/payment-api" },
+  { raw:"git switch <branch-name>",                       syn:[["cmd","git"],["flag"," switch"],["ph"," <branch-name>"]],                                                            desc:"Switch to an existing branch",                                             ex:"git switch main" },
+  { raw:"git branch -d <branch-name>",                    syn:[["cmd","git"],["flag"," branch -d"],["ph"," <branch-name>"]],                                                         desc:"Delete branch (safe — only if fully merged)",                              ex:"git branch -d feature/old-stuff" },
+  { raw:"git branch -D <branch-name>",                    syn:[["cmd","git"],["flag"," branch -D"],["ph"," <branch-name>"]],                                                         desc:"Force delete branch even if not merged ⚠",                                 ex:"git branch -D feature/abandoned" },
+  { raw:"git merge <branch-name>",                        syn:[["cmd","git"],["flag"," merge"],["ph"," <branch-name>"]],                                                             desc:"Merge specified branch into current branch",                               ex:"git merge feature/login" },
+  { raw:"git merge --no-ff <branch>",                     syn:[["cmd","git"],["flag"," merge --no-ff"],["ph"," <branch>"]],                                                          desc:"Merge preserving merge commit even if fast-forward is possible",            ex:"git merge --no-ff feature/signup" },
+  { raw:"git rebase <branch>",                            syn:[["cmd","git"],["flag"," rebase"],["ph"," <branch>"]],                                                                 desc:"Rebase current branch on top of specified branch",                         ex:"git rebase main" },
+  { raw:"git rebase -i HEAD~<N>",                         syn:[["cmd","git"],["flag"," rebase -i HEAD~"],["ph","<N>"]],                                                              desc:"Interactive rebase — squash/edit/reorder last N commits",                  ex:"git rebase -i HEAD~3" },
+  { raw:"git pull",                                       syn:[["cmd","git"],["flag"," pull"]],                                                                                     desc:"Fetch and merge changes from remote tracking branch" },
+  { raw:"git pull --rebase",                              syn:[["cmd","git"],["flag"," pull --rebase"]],                                                                             desc:"Fetch and rebase instead of merge (cleaner history)" },
+  { raw:"git push",                                       syn:[["cmd","git"],["flag"," push"]],                                                                                     desc:"Push commits to remote tracking branch" },
+  { raw:"git push -u origin <branch>",                    syn:[["cmd","git"],["flag"," push -u origin"],["ph"," <branch>"]],                                                         desc:"Push new branch and set upstream tracking",                                ex:"git push -u origin feature/new-api" },
+  { raw:"git push --force-with-lease",                    syn:[["cmd","git"],["flag"," push --force-with-lease"]],                                                                   desc:"Force push but fail if remote has commits you don't have (safe)" },
+  { raw:"git push origin --delete <branch>",              syn:[["cmd","git"],["flag"," push origin --delete"],["ph"," <branch>"]],                                                   desc:"Delete a branch from remote",                                              ex:"git push origin --delete feature/old" },
+  { raw:"git fetch --all",                                syn:[["cmd","git"],["flag"," fetch --all"]],                                                                               desc:"Download all remote changes without merging anything" },
+  { raw:"git remote -v",                                  syn:[["cmd","git"],["flag"," remote -v"]],                                                                                desc:"Show all remotes with their URLs" },
+  { raw:"git remote add <name> <url>",                    syn:[["cmd","git"],["flag"," remote add"],["ph"," <name>"],["ph"," <url>"]],                                               desc:"Add a new remote",                                                         ex:"git remote add upstream https://github.com/org/repo.git" },
+  { raw:"git remote set-url origin <url>",                syn:[["cmd","git"],["flag"," remote set-url origin"],["ph"," <url>"]],                                                     desc:"Change the URL of a remote",                                               ex:"git remote set-url origin git@github.com:user/repo.git" },
+  { raw:"git stash",                                      syn:[["cmd","git"],["flag"," stash"]],                                                                                    desc:"Temporarily save all uncommitted changes to stash" },
+  { raw:"git stash save '<description>'",                 syn:[["cmd","git"],["flag"," stash save"],["ph"," '<description>'"]],                                                      desc:"Stash with a descriptive label",                                           ex:"git stash save 'WIP: half-done auth refactor'" },
+  { raw:"git stash pop",                                  syn:[["cmd","git"],["flag"," stash pop"]],                                                                                desc:"Re-apply most recent stash and remove it from stash list" },
+  { raw:"git stash list",                                 syn:[["cmd","git"],["flag"," stash list"]],                                                                               desc:"List all saved stashes" },
+  { raw:"git stash apply stash@{<N>}",                    syn:[["cmd","git"],["flag"," stash apply"],["str"," stash@{"],["ph","<N>"],["str","}"]],                                    desc:"Apply a specific stash without removing it",                               ex:"git stash apply stash@{2}" },
+  { raw:"git reset HEAD~1",                               syn:[["cmd","git"],["flag"," reset HEAD~1"]],                                                                             desc:"Undo last commit — keeps changes STAGED" },
+  { raw:"git reset --soft HEAD~<N>",                      syn:[["cmd","git"],["flag"," reset --soft HEAD~"],["ph","<N>"]],                                                           desc:"Undo last N commits — keeps all changes staged and ready",                 ex:"git reset --soft HEAD~3" },
+  { raw:"git reset --hard HEAD~<N>",                      syn:[["cmd","git"],["flag"," reset --hard HEAD~"],["ph","<N>"]],                                                           desc:"Undo last N commits AND discard all changes ⚠",                            ex:"git reset --hard HEAD~1" },
+  { raw:"git revert <commit-hash>",                       syn:[["cmd","git"],["flag"," revert"],["ph"," <commit-hash>"]],                                                            desc:"Create new commit that undoes specific commit (safe for shared branches)", ex:"git revert a1b2c3d" },
+  { raw:"git cherry-pick <commit-hash>",                  syn:[["cmd","git"],["flag"," cherry-pick"],["ph"," <commit-hash>"]],                                                       desc:"Apply a single commit from another branch onto current branch",            ex:"git cherry-pick f9e8d7c" },
+  { raw:"git tag -a v<version> -m '<message>'",           syn:[["cmd","git"],["flag"," tag -a v"],["ph","<version>"],["flag"," -m"],["ph"," '<message>'"]],                           desc:"Create annotated release tag",                                             ex:"git tag -a v1.2.0 -m 'Release 1.2.0'" },
+  { raw:"git push --tags",                                syn:[["cmd","git"],["flag"," push --tags"]],                                                                               desc:"Push all tags to remote" },
+  { raw:"git blame <file>",                               syn:[["cmd","git"],["flag"," blame"],["ph"," <file>"]],                                                                    desc:"Show author and commit for every line in a file",                          ex:"git blame src/auth.js" },
+  { raw:"git bisect start",                               syn:[["cmd","git"],["flag"," bisect start"]],                                                                             desc:"Start binary search to find commit that introduced a bug" },
+  { raw:"git clean -fd",                                  syn:[["cmd","git"],["flag"," clean -fd"]],                                                                                desc:"Remove all untracked files and directories from working tree" },
+  { raw:"git reflog",                                     syn:[["cmd","git"],["flag"," reflog"]],                                                                                   desc:"Show full history of HEAD movements — great for recovering lost commits" },
+  { raw:"git show <commit-hash>",                         syn:[["cmd","git"],["flag"," show"],["ph"," <commit-hash>"]],                                                              desc:"Show commit details and full diff",                                        ex:"git show a1b2c3d" },
+  { raw:"git config --global user.name '<name>'",         syn:[["cmd","git"],["flag"," config --global user.name"],["ph"," '<name>'"]],                                              desc:"Set your global git username",                                             ex:"git config --global user.name 'Alice Smith'" },
+  { raw:"git config --global user.email '<email>'",       syn:[["cmd","git"],["flag"," config --global user.email"],["ph"," '<email>'"]],                                            desc:"Set your global git email",                                                ex:"git config --global user.email 'alice@example.com'" },
+  { raw:"git config --global core.editor '<editor>'",     syn:[["cmd","git"],["flag"," config --global core.editor"],["ph"," '<editor>'"]],                                          desc:"Set default editor for commit messages",                                   ex:"git config --global core.editor 'code --wait'" },
+  { raw:"git config --list",                              syn:[["cmd","git"],["flag"," config --list"]],                                                                             desc:"Show all current git configuration settings" },
+]},
+
+/* ══════════════════════════════════════════════════════════
+   SHELL & ENVIRONMENT
+══════════════════════════════════════════════════════════ */
+{ cat:"Shell & Environment", icon:"🖥️", cmds:[
+  { raw:"echo $<VAR>",                  syn:[["cmd","echo"],["str"," $"],["ph","<VAR>"]],                                                  desc:"Print value of environment variable",                          ex:"echo $HOME" },
+  { raw:"export <VAR>=<value>",         syn:[["cmd","export"],["ph"," <VAR>"],["op","="],["ph","<value>"]],                                desc:"Set environment variable for current shell session",           ex:"export NODE_ENV=production" },
+  { raw:"env",                          syn:[["cmd","env"]],                                                                              desc:"List all current environment variables" },
+  { raw:"env | grep '<pattern>'",       syn:[["cmd","env"],["op"," | "],["cmd","grep"],["ph"," '<pattern>'"]],                            desc:"Find specific environment variables by name/pattern",          ex:"env | grep PATH" },
+  { raw:"printenv <VAR>",               syn:[["cmd","printenv"],["ph"," <VAR>"]],                                                        desc:"Print specific environment variable",                          ex:"printenv HOME" },
+  { raw:"alias <name>='<command>'",     syn:[["cmd","alias"],["ph"," <name>"],["op","="],["str","'"],["ph","<command>"],["str","'"]],      desc:"Create shortcut alias for a command",                          ex:"alias ll='ls -la'" },
+  { raw:"alias",                        syn:[["cmd","alias"]],                                                                            desc:"List all currently defined aliases" },
+  { raw:"unalias <name>",               syn:[["cmd","unalias"],["ph"," <name>"]],                                                        desc:"Remove an alias",                                              ex:"unalias ll" },
+  { raw:"source <file>",                syn:[["cmd","source"],["ph"," <file>"]],                                                         desc:"Reload config file without restarting shell",                  ex:"source ~/.bashrc" },
+  { raw:"history",                      syn:[["cmd","history"]],                                                                         desc:"Show numbered command history" },
+  { raw:"history | grep '<keyword>'",   syn:[["cmd","history"],["op"," | "],["cmd","grep"],["ph"," '<keyword>'"]],                        desc:"Search your command history by keyword",                       ex:"history | grep 'docker'" },
+  { raw:"!<N>",                         syn:[["op","!"],["ph","<N>"]],                                                                   desc:"Re-run command number N from history",                         ex:"!42" },
+  { raw:"!!",                           syn:[["op","!!"]],                                                                               desc:"Re-run the last command executed" },
+  { raw:"which <command>",              syn:[["cmd","which"],["ph"," <command>"]],                                                       desc:"Show full path to command binary",                             ex:"which python3" },
+  { raw:"type <command>",               syn:[["cmd","type"],["ph"," <command>"]],                                                        desc:"Show whether command is builtin, alias, or binary",            ex:"type ls" },
+  { raw:"man <command>",                syn:[["cmd","man"],["ph"," <command>"]],                                                         desc:"Open full manual page for a command",                          ex:"man curl" },
+  { raw:"<command> --help",             syn:[["ph","<command>"],["flag"," --help"]],                                                     desc:"Show quick usage guide for a command",                         ex:"git --help" },
+  { raw:"chmod +x <script> && ./<script>", syn:[["cmd","chmod"],["flag"," +x"],["ph"," <script>"],["op"," && "],["op","./"],["ph","<script>"]],  desc:"Make script executable then run it",                   ex:"chmod +x deploy.sh && ./deploy.sh" },
+  { raw:"bash -n <script>",             syn:[["cmd","bash"],["flag"," -n"],["ph"," <script>"]],                                          desc:"Check shell script for syntax errors without running it",      ex:"bash -n deploy.sh" },
+  { raw:"set -euo pipefail",            syn:[["cmd","set"],["flag"," -euo pipefail"]],                                                   desc:"Best practice: exit on error, unset variable, or pipe failure (put at top of scripts)" },
+  { raw:"command1 && command2",         syn:[["ph","command1"],["op"," && "],["ph","command2"]],                                         desc:"Run command2 ONLY if command1 succeeds (exit code 0)",         ex:"npm run build && npm run deploy" },
+  { raw:"command1 || command2",         syn:[["ph","command1"],["op"," || "],["ph","command2"]],                                         desc:"Run command2 ONLY if command1 fails",                          ex:"./start.sh || echo 'Failed to start'" },
+  { raw:"command1 | command2",          syn:[["ph","command1"],["op"," | "],["ph","command2"]],                                          desc:"Pipe stdout of command1 into stdin of command2",               ex:"cat app.log | grep ERROR | wc -l" },
+  { raw:"command > <file>",             syn:[["ph","command"],["op"," > "],["ph","<file>"]],                                             desc:"Redirect stdout to file — overwrites existing content",        ex:"npm run build > build.log" },
+  { raw:"command >> <file>",            syn:[["ph","command"],["op"," >> "],["ph","<file>"]],                                            desc:"Redirect stdout to file — appends to existing content",        ex:"echo 'done' >> deploy.log" },
+  { raw:"command 2> <file>",            syn:[["ph","command"],["op"," 2> "],["ph","<file>"]],                                            desc:"Redirect only stderr to a file",                               ex:"npm install 2> errors.log" },
+  { raw:"command 2>&1",                 syn:[["ph","command"],["op"," 2>&1"]],                                                           desc:"Redirect stderr into stdout (combine both streams)" },
+  { raw:"command &> <file>",            syn:[["ph","command"],["op"," &> "],["ph","<file>"]],                                            desc:"Redirect both stdout AND stderr to a file",                    ex:"./script.sh &> output.log" },
+  { raw:"watch -n <seconds> <command>", syn:[["cmd","watch"],["flag"," -n"],["ph"," <seconds>"],["ph"," <command>"]],                    desc:"Repeat command every N seconds and show output",               ex:"watch -n 2 'docker ps'" },
+  { raw:"time <command>",               syn:[["cmd","time"],["ph"," <command>"]],                                                        desc:"Measure real, user, and sys time a command takes",             ex:"time npm run build" },
+  { raw:"timeout <seconds> <command>",  syn:[["cmd","timeout"],["ph"," <seconds>"],["ph"," <command>"]],                                 desc:"Kill command if it runs longer than N seconds",                ex:"timeout 30 ./backup.sh" },
+  { raw:"date '+%Y-%m-%d %H:%M:%S'",   syn:[["cmd","date"],["str"," '+%Y-%m-%d %H:%M:%S'"]],                                            desc:"Print formatted current date and time" },
+  { raw:"xargs -I{} <command> {}",      syn:[["cmd","xargs"],["flag"," -I{}"],["ph"," <command>"],["str"," {}"]],                        desc:"Run command for each item from stdin",                         ex:"cat files.txt | xargs -I{} rm {}" },
+]},
+
+/* ══════════════════════════════════════════════════════════
+   SYSTEM INFORMATION
+══════════════════════════════════════════════════════════ */
+{ cat:"System Information", icon:"🖥", cmds:[
+  { raw:"uname -a",                     syn:[["cmd","uname"],["flag"," -a"]],                                                            desc:"Print all system info: kernel, hostname, OS, architecture" },
+  { raw:"uname -r",                     syn:[["cmd","uname"],["flag"," -r"]],                                                            desc:"Print just the kernel version" },
+  { raw:"hostname",                     syn:[["cmd","hostname"]],                                                                        desc:"Print system hostname" },
+  { raw:"uptime",                       syn:[["cmd","uptime"]],                                                                          desc:"Show system uptime and load averages" },
+  { raw:"free -h",                      syn:[["cmd","free"],["flag"," -h"]],                                                             desc:"Show RAM and swap usage in human-readable format" },
+  { raw:"lscpu",                        syn:[["cmd","lscpu"]],                                                                           desc:"Show CPU model, architecture, cores, threads" },
+  { raw:"lsblk",                        syn:[["cmd","lsblk"]],                                                                           desc:"List all block storage devices and partitions" },
+  { raw:"cat /etc/os-release",          syn:[["cmd","cat"],["str"," /etc/os-release"]],                                                  desc:"Show OS name, version, and codename" },
+  { raw:"cat /proc/cpuinfo",            syn:[["cmd","cat"],["str"," /proc/cpuinfo"]],                                                    desc:"Detailed CPU info per core" },
+  { raw:"cat /proc/meminfo",            syn:[["cmd","cat"],["str"," /proc/meminfo"]],                                                    desc:"Detailed memory stats from kernel" },
+  { raw:"dmesg | tail -20",             syn:[["cmd","dmesg"],["op"," | "],["cmd","tail"],["flag"," -20"]],                               desc:"Show last 20 kernel messages (hardware/driver events)" },
+  { raw:"journalctl -f",                syn:[["cmd","journalctl"],["flag"," -f"]],                                                       desc:"Follow system journal logs in real-time" },
+  { raw:"journalctl -u <service>",      syn:[["cmd","journalctl"],["flag"," -u"],["ph"," <service>"]],                                   desc:"Show journal logs for a specific systemd service",             ex:"journalctl -u nginx" },
+  { raw:"journalctl --since '<time>'",  syn:[["cmd","journalctl"],["flag"," --since"],["ph"," '<time>'"]],                               desc:"Show logs since a specific time",                              ex:"journalctl --since '1 hour ago'" },
+  { raw:"ulimit -n",                    syn:[["cmd","ulimit"],["flag"," -n"]],                                                           desc:"Show max open file descriptors allowed per process" },
+  { raw:"sysctl <key>",                 syn:[["cmd","sysctl"],["ph"," <key>"]],                                                          desc:"Read a kernel parameter",                                      ex:"sysctl net.ipv4.ip_forward" },
+]},
+
+/* ══════════════════════════════════════════════════════════
+   SERVICES & SYSTEMD
+══════════════════════════════════════════════════════════ */
+{ cat:"Services & Systemd", icon:"🔧", cmds:[
+  { raw:"systemctl start <service>",                syn:[["cmd","systemctl"],["flag"," start"],["ph"," <service>"]],                      desc:"Start a service",                                              ex:"sudo systemctl start nginx" },
+  { raw:"systemctl stop <service>",                 syn:[["cmd","systemctl"],["flag"," stop"],["ph"," <service>"]],                       desc:"Stop a service",                                               ex:"sudo systemctl stop mysql" },
+  { raw:"systemctl restart <service>",              syn:[["cmd","systemctl"],["flag"," restart"],["ph"," <service>"]],                    desc:"Restart a service",                                            ex:"sudo systemctl restart nginx" },
+  { raw:"systemctl reload <service>",               syn:[["cmd","systemctl"],["flag"," reload"],["ph"," <service>"]],                     desc:"Reload service config without full restart",                   ex:"sudo systemctl reload nginx" },
+  { raw:"systemctl status <service>",               syn:[["cmd","systemctl"],["flag"," status"],["ph"," <service>"]],                     desc:"Check service status, uptime, and recent logs",                ex:"systemctl status postgresql" },
+  { raw:"systemctl enable <service>",               syn:[["cmd","systemctl"],["flag"," enable"],["ph"," <service>"]],                     desc:"Enable service to auto-start on boot",                         ex:"sudo systemctl enable docker" },
+  { raw:"systemctl disable <service>",              syn:[["cmd","systemctl"],["flag"," disable"],["ph"," <service>"]],                    desc:"Disable service from starting on boot",                        ex:"sudo systemctl disable apache2" },
+  { raw:"systemctl list-units --type=service",      syn:[["cmd","systemctl"],["flag"," list-units --type=service"]],                      desc:"List all currently active/running services" },
+  { raw:"systemctl daemon-reload",                  syn:[["cmd","systemctl"],["flag"," daemon-reload"]],                                  desc:"Reload systemd config after modifying unit files" },
+  { raw:"systemctl is-active <service>",            syn:[["cmd","systemctl"],["flag"," is-active"],["ph"," <service>"]],                  desc:"Check if a service is active (returns active/inactive)",       ex:"systemctl is-active redis" },
+  { raw:"crontab -e",                               syn:[["cmd","crontab"],["flag"," -e"]],                                               desc:"Edit cron jobs for current user (opens in $EDITOR)" },
+  { raw:"crontab -l",                               syn:[["cmd","crontab"],["flag"," -l"]],                                               desc:"List all cron jobs for current user" },
+  { raw:"crontab -r",                               syn:[["cmd","crontab"],["flag"," -r"]],                                               desc:"Remove ALL cron jobs for current user ⚠" },
+  { raw:"# <min> <hr> <day> <month> <weekday> <command>", syn:[["op","# "],["ph","<min>"],["op"," "],["ph","<hr>"],["op"," "],["ph","<day>"],["op"," "],["ph","<month>"],["op"," "],["ph","<weekday>"],["op"," "],["ph","<command>"]],  desc:"Cron syntax format comment — * means every",  ex:"*/5 * * * * /usr/bin/python3 /opt/check.py" },
+]},
+
+/* ══════════════════════════════════════════════════════════
+   DOCKER
+══════════════════════════════════════════════════════════ */
+{ cat:"Docker", icon:"🐳", cmds:[
+  { raw:"docker ps",                                                syn:[["cmd","docker"],["flag"," ps"]],                                                                                    desc:"List currently running containers" },
+  { raw:"docker ps -a",                                             syn:[["cmd","docker"],["flag"," ps -a"]],                                                                                 desc:"List ALL containers including stopped ones" },
+  { raw:"docker images",                                            syn:[["cmd","docker"],["flag"," images"]],                                                                                desc:"List all locally available Docker images" },
+  { raw:"docker pull <image>:<tag>",                                syn:[["cmd","docker"],["flag"," pull"],["ph"," <image>"],["op",":"],["ph","<tag>"]],                                       desc:"Download image from Docker Hub",                                           ex:"docker pull node:20-alpine" },
+  { raw:"docker run -d --name <name> -p <host>:<container> <image>",syn:[["cmd","docker"],["flag"," run -d --name"],["ph"," <name>"],["flag"," -p"],["ph"," <host>"],["op",":"],["ph","<container>"],["ph"," <image>"]],  desc:"Run container: detached, named, with port mapping", ex:"docker run -d --name myapp -p 3000:3000 myapp:latest" },
+  { raw:"docker run -it --rm <image> bash",                         syn:[["cmd","docker"],["flag"," run -it --rm"],["ph"," <image>"],["str"," bash"]],                                         desc:"Run container interactively and delete it when you exit",                  ex:"docker run -it --rm ubuntu:22.04 bash" },
+  { raw:"docker run -v <host-path>:<container-path> <image>",       syn:[["cmd","docker"],["flag"," run -v"],["ph"," <host-path>"],["op",":"],["ph","<container-path>"],["ph"," <image>"]],    desc:"Mount host directory into container",                                      ex:"docker run -v $(pwd):/app node:20 node app.js" },
+  { raw:"docker run -e <VAR>=<value> <image>",                      syn:[["cmd","docker"],["flag"," run -e"],["ph"," <VAR>"],["op","="],["ph","<value>"],["ph"," <image>"]],                   desc:"Set environment variable inside container",                                ex:"docker run -e NODE_ENV=production myapp" },
+  { raw:"docker exec -it <container-id> bash",                      syn:[["cmd","docker"],["flag"," exec -it"],["ph"," <container-id>"],["str"," bash"]],                                      desc:"Open interactive shell inside running container",                          ex:"docker exec -it abc123 bash" },
+  { raw:"docker exec -it <container-id> sh",                        syn:[["cmd","docker"],["flag"," exec -it"],["ph"," <container-id>"],["str"," sh"]],                                        desc:"Open sh shell (use when bash not available e.g. Alpine)",                  ex:"docker exec -it abc123 sh" },
+  { raw:"docker stop <container-id>",                               syn:[["cmd","docker"],["flag"," stop"],["ph"," <container-id>"]],                                                          desc:"Gracefully stop a running container",                                      ex:"docker stop myapp" },
+  { raw:"docker rm <container-id>",                                 syn:[["cmd","docker"],["flag"," rm"],["ph"," <container-id>"]],                                                            desc:"Remove a stopped container",                                              ex:"docker rm myapp" },
+  { raw:"docker rm -f <container-id>",                              syn:[["cmd","docker"],["flag"," rm -f"],["ph"," <container-id>"]],                                                         desc:"Force remove container even if running",                                   ex:"docker rm -f myapp" },
+  { raw:"docker rmi <image>:<tag>",                                 syn:[["cmd","docker"],["flag"," rmi"],["ph"," <image>"],["op",":"],["ph","<tag>"]],                                        desc:"Remove a Docker image",                                                    ex:"docker rmi myapp:old" },
+  { raw:"docker build -t <name>:<tag> .",                           syn:[["cmd","docker"],["flag"," build -t"],["ph"," <name>"],["op",":"],["ph","<tag>"],["str"," ."]],                       desc:"Build Docker image from Dockerfile in current directory",                  ex:"docker build -t myapp:latest ." },
+  { raw:"docker build --no-cache -t <name>:<tag> .",                syn:[["cmd","docker"],["flag"," build --no-cache -t"],["ph"," <name>"],["op",":"],["ph","<tag>"],["str"," ."]],            desc:"Build image without using any cached layers" },
+  { raw:"docker logs <container-id>",                               syn:[["cmd","docker"],["flag"," logs"],["ph"," <container-id>"]],                                                          desc:"Show container stdout/stderr log output" },
+  { raw:"docker logs -f --tail 100 <container-id>",                 syn:[["cmd","docker"],["flag"," logs -f --tail 100"],["ph"," <container-id>"]],                                            desc:"Follow logs, starting from last 100 lines",                                ex:"docker logs -f --tail 100 myapp" },
+  { raw:"docker inspect <container-id>",                            syn:[["cmd","docker"],["flag"," inspect"],["ph"," <container-id>"]],                                                       desc:"Show full JSON metadata about container (IP, mounts, env, etc)" },
+  { raw:"docker stats",                                             syn:[["cmd","docker"],["flag"," stats"]],                                                                                  desc:"Live CPU, memory, network stats for all running containers" },
+  { raw:"docker system prune -af",                                  syn:[["cmd","docker"],["flag"," system prune -af"]],                                                                       desc:"Remove all stopped containers, unused images, volumes, networks ⚠" },
+  { raw:"docker volume ls",                                         syn:[["cmd","docker"],["flag"," volume ls"]],                                                                              desc:"List all Docker volumes" },
+  { raw:"docker volume rm <volume-name>",                           syn:[["cmd","docker"],["flag"," volume rm"],["ph"," <volume-name>"]],                                                      desc:"Remove a specific volume",                                                 ex:"docker volume rm myapp_data" },
+  { raw:"docker network ls",                                        syn:[["cmd","docker"],["flag"," network ls"]],                                                                             desc:"List all Docker networks" },
+  { raw:"docker-compose up -d",                                     syn:[["cmd","docker-compose"],["flag"," up -d"]],                                                                          desc:"Start all compose services in background" },
+  { raw:"docker-compose up --build -d",                             syn:[["cmd","docker-compose"],["flag"," up --build -d"]],                                                                  desc:"Rebuild images then start all services" },
+  { raw:"docker-compose down",                                      syn:[["cmd","docker-compose"],["flag"," down"]],                                                                           desc:"Stop and remove all compose containers and networks" },
+  { raw:"docker-compose down -v",                                   syn:[["cmd","docker-compose"],["flag"," down -v"]],                                                                        desc:"Stop and remove containers AND volumes ⚠" },
+  { raw:"docker-compose logs -f <service>",                         syn:[["cmd","docker-compose"],["flag"," logs -f"],["ph"," <service>"]],                                                    desc:"Follow logs for a specific compose service",                               ex:"docker-compose logs -f api" },
+  { raw:"docker-compose exec <service> bash",                       syn:[["cmd","docker-compose"],["flag"," exec"],["ph"," <service>"],["str"," bash"]],                                       desc:"Open shell in a running compose service",                                  ex:"docker-compose exec web bash" },
+  { raw:"docker-compose ps",                                        syn:[["cmd","docker-compose"],["flag"," ps"]],                                                                             desc:"Show status of all compose services" },
+  { raw:"docker-compose restart <service>",                         syn:[["cmd","docker-compose"],["flag"," restart"],["ph"," <service>"]],                                                    desc:"Restart a specific service",                                               ex:"docker-compose restart api" },
+]},
+
+/* ══════════════════════════════════════════════════════════
+   SSH & SECURITY
+══════════════════════════════════════════════════════════ */
+{ cat:"SSH & Security", icon:"🔒", cmds:[
+  { raw:"ssh-keygen -t ed25519 -C '<comment>'",         syn:[["cmd","ssh-keygen"],["flag"," -t ed25519 -C"],["ph"," '<comment>'"]],                           desc:"Generate modern ED25519 SSH key pair",                                     ex:"ssh-keygen -t ed25519 -C 'alice@work'" },
+  { raw:"ssh-keygen -t rsa -b 4096 -C '<comment>'",     syn:[["cmd","ssh-keygen"],["flag"," -t rsa -b 4096 -C"],["ph"," '<comment>'"]],                       desc:"Generate RSA SSH key pair (4096 bit)",                                     ex:"ssh-keygen -t rsa -b 4096 -C 'server-key'" },
+  { raw:"ssh-copy-id <user>@<host>",                    syn:[["cmd","ssh-copy-id"],["ph"," <user>@<host>"]],                                                  desc:"Copy your public key to remote server's authorized_keys",                  ex:"ssh-copy-id ubuntu@192.168.1.10" },
+  { raw:"cat ~/.ssh/id_ed25519.pub",                    syn:[["cmd","cat"],["str"," ~/.ssh/id_ed25519.pub"]],                                                  desc:"Print your public SSH key (to paste into GitHub / servers)" },
+  { raw:"openssl rand -hex 32",                         syn:[["cmd","openssl"],["flag"," rand -hex 32"]],                                                     desc:"Generate a cryptographically random 32-byte hex string (e.g. for JWT secret)" },
+  { raw:"openssl rand -base64 32",                      syn:[["cmd","openssl"],["flag"," rand -base64 32"]],                                                  desc:"Generate random 32-byte base64 string" },
+  { raw:"openssl genrsa -out <key>.pem 2048",           syn:[["cmd","openssl"],["flag"," genrsa -out"],["ph"," <key>.pem"],["str"," 2048"]],                   desc:"Generate 2048-bit RSA private key",                                        ex:"openssl genrsa -out server.key 2048" },
+  { raw:"openssl req -new -x509 -key <key>.pem -out <cert>.pem -days 365", syn:[["cmd","openssl"],["flag"," req -new -x509 -key"],["ph"," <key>.pem"],["flag"," -out"],["ph"," <cert>.pem"],["flag"," -days 365"]], desc:"Generate self-signed SSL cert (dev use)", ex:"openssl req -new -x509 -key server.key -out server.crt -days 365" },
+  { raw:"openssl s_client -connect <host>:443",         syn:[["cmd","openssl"],["flag"," s_client -connect"],["ph"," <host>"],["str",":443"]],                 desc:"Test SSL/TLS connection and inspect certificate",                          ex:"openssl s_client -connect google.com:443" },
+  { raw:"md5sum <file>",                                syn:[["cmd","md5sum"],["ph"," <file>"]],                                                              desc:"Calculate MD5 checksum of a file",                                         ex:"md5sum package.tar.gz" },
+  { raw:"sha256sum <file>",                             syn:[["cmd","sha256sum"],["ph"," <file>"]],                                                            desc:"Calculate SHA-256 checksum of a file",                                     ex:"sha256sum installer.deb" },
+  { raw:"sha256sum -c <checksums-file>",                syn:[["cmd","sha256sum"],["flag"," -c"],["ph"," <checksums-file>"]],                                   desc:"Verify files against a checksum file",                                     ex:"sha256sum -c SHA256SUMS" },
+  { raw:"ufw allow <port>",                             syn:[["cmd","ufw"],["flag"," allow"],["ph"," <port>"]],                                                desc:"Allow incoming connections on a port through UFW firewall",                ex:"sudo ufw allow 443" },
+  { raw:"ufw allow <port>/tcp",                         syn:[["cmd","ufw"],["flag"," allow"],["ph"," <port>"],["str","/tcp"]],                                 desc:"Allow TCP connections on specific port",                                   ex:"sudo ufw allow 3000/tcp" },
+  { raw:"ufw deny <port>",                              syn:[["cmd","ufw"],["flag"," deny"],["ph"," <port>"]],                                                 desc:"Block incoming connections on a port",                                     ex:"sudo ufw deny 23" },
+  { raw:"ufw status numbered",                          syn:[["cmd","ufw"],["flag"," status numbered"]],                                                      desc:"Show all firewall rules with index numbers" },
+  { raw:"ufw enable",                                   syn:[["cmd","ufw"],["flag"," enable"]],                                                               desc:"Enable UFW firewall" },
+  { raw:"base64 <file>",                                syn:[["cmd","base64"],["ph"," <file>"]],                                                              desc:"Encode file to base64",                                                    ex:"base64 secret.txt" },
+  { raw:"echo '<text>' | base64 -d",                    syn:[["str","echo '"],["ph","<text>"],["str","'"],["op"," | "],["cmd","base64"],["flag"," -d"]],        desc:"Decode a base64 string",                                                   ex:"echo 'aGVsbG8=' | base64 -d" },
+]},
+
+/* ══════════════════════════════════════════════════════════
+   ADVANCED TOOLS
+══════════════════════════════════════════════════════════ */
+{ cat:"Advanced Tools", icon:"⚡", cmds:[
+  { raw:"tmux new -s <session-name>",               syn:[["cmd","tmux"],["flag"," new -s"],["ph"," <session-name>"]],                                    desc:"Create named tmux session (survives disconnects)",                     ex:"tmux new -s backend" },
+  { raw:"tmux attach -t <session-name>",            syn:[["cmd","tmux"],["flag"," attach -t"],["ph"," <session-name>"]],                                 desc:"Re-attach to existing tmux session",                                   ex:"tmux attach -t backend" },
+  { raw:"tmux ls",                                  syn:[["cmd","tmux"],["flag"," ls"]],                                                                 desc:"List all running tmux sessions" },
+  { raw:"tmux kill-session -t <session-name>",      syn:[["cmd","tmux"],["flag"," kill-session -t"],["ph"," <session-name>"]],                           desc:"Kill a specific tmux session",                                         ex:"tmux kill-session -t backend" },
+  { raw:"jq '.' <file>.json",                       syn:[["cmd","jq"],["str"," '.'"],["ph"," <file>.json"]],                                             desc:"Pretty-print JSON file with syntax highlighting",                      ex:"jq '.' response.json" },
+  { raw:"jq '.<key>' <file>.json",                  syn:[["cmd","jq"],["str"," '."],["ph","<key>"],["str","'"],["ph"," <file>.json"]],                    desc:"Extract specific key from JSON",                                       ex:"jq '.name' user.json" },
+  { raw:"jq '.[] | .<field>' <file>.json",          syn:[["cmd","jq"],["str"," '.[] | ."],["ph","<field>"],["str","'"],["ph"," <file>.json"]],            desc:"Extract field from every item in a JSON array",                        ex:"jq '.[] | .email' users.json" },
+  { raw:"curl <url> | jq '.'",                      syn:[["cmd","curl"],["ph"," <url>"],["op"," | "],["cmd","jq"],["str"," '.'"]],                        desc:"Fetch API response and pretty-print JSON",                             ex:"curl https://api.github.com/users/octocat | jq '.'" },
+  { raw:"ln -s <target-path> <link-name>",          syn:[["cmd","ln"],["flag"," -s"],["ph"," <target-path>"],["ph"," <link-name>"]],                      desc:"Create a symbolic link",                                               ex:"ln -s /opt/node/bin/node /usr/local/bin/node" },
+  { raw:"readlink -f <link>",                       syn:[["cmd","readlink"],["flag"," -f"],["ph"," <link>"]],                                            desc:"Resolve symlink to its real absolute path",                            ex:"readlink -f /usr/bin/python3" },
+  { raw:"openssl passwd -6 '<password>'",           syn:[["cmd","openssl"],["flag"," passwd -6"],["ph"," '<password>'"]],                                desc:"Generate a SHA-512 hashed password",                                   ex:"openssl passwd -6 'mypassword'" },
+  { raw:"dd if=/dev/zero of=<file> bs=1M count=<N>",syn:[["cmd","dd"],["flag"," if=/dev/zero of="],["ph","<file>"],["flag"," bs=1M count="],["ph","<N>"]],  desc:"Create test file of specific size (for benchmarking)",              ex:"dd if=/dev/zero of=testfile bs=1M count=500" },
+  { raw:"inotifywait -mr --event modify <dir>",     syn:[["cmd","inotifywait"],["flag"," -mr --event modify"],["ph"," <dir>"]],                          desc:"Watch directory recursively for file changes in real-time",            ex:"inotifywait -mr --event modify ./src" },
+  { raw:"ldd <binary>",                             syn:[["cmd","ldd"],["ph"," <binary>"]],                                                             desc:"Show shared libraries required by a binary",                           ex:"ldd /usr/bin/node" },
+  { raw:"strings <file>",                           syn:[["cmd","strings"],["ph"," <file>"]],                                                            desc:"Extract readable text strings from any binary file" },
+  { raw:"xxd <file> | head -20",                    syn:[["cmd","xxd"],["ph"," <file>"],["op"," | "],["cmd","head"],["flag"," -20"]],                     desc:"Show hex dump of a file (first 20 lines)",                             ex:"xxd binary.dat | head -20" },
+  { raw:"perl -pe 's/<old>/<new>/g' <file>",        syn:[["cmd","perl"],["flag"," -pe"],["str"," 's/"],["ph","<old>"],["op","/"],["ph","<new>"],["str","/g'"],["ph"," <file>"]],  desc:"Perl-powered in-place text replacement (supports complex regex)", ex:"perl -pe 's/\\bfoo\\b/bar/g' code.js" },
+  { raw:"python3 -c '<code>'",                      syn:[["cmd","python3"],["flag"," -c"],["ph"," '<code>'"]],                                           desc:"Run Python one-liner from terminal",                                   ex:"python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin), indent=2))'" },
+  { raw:"python3 -m http.server <port>",            syn:[["cmd","python3"],["flag"," -m http.server"],["ph"," <port>"]],                                 desc:"Start a local HTTP file server (great for testing)",                   ex:"python3 -m http.server 8080" },
+  { raw:"nc -l -p <port>",                          syn:[["cmd","nc"],["flag"," -l -p"],["ph"," <port>"]],                                               desc:"Listen on a TCP port with netcat (receive data)",                      ex:"nc -l -p 9000" },
+  { raw:"at now + <N> minutes",                     syn:[["cmd","at"],["str"," now + "],["ph","<N>"],["str"," minutes"]],                                 desc:"Schedule a one-time command to run N minutes from now",                ex:"echo 'shutdown now' | at now + 30 minutes" },
+]},
+
+];
+
+/* ──────────────────────────────────────────
+   RENDERING
+────────────────────────────────────────── */
+function buildSyntax(syn) {
+  return syn.map(([type, text]) => {
+    const escaped = text.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    if (type === 'cmd')  return `<span class="t-cmd">${escaped}</span>`;
+    if (type === 'flag') return `<span class="t-flag">${escaped}</span>`;
+    if (type === 'ph')   return `<span class="t-ph">${escaped}</span>`;
+    if (type === 'str')  return `<span class="t-str">${escaped}</span>`;
+    if (type === 'op')   return `<span class="t-op">${escaped}</span>`;
+    return escaped;
+  }).join('');
+}
+
+function escAttr(s) {
+  return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+}
+
+let allCmds = [];
+D.forEach(cat => cat.cmds.forEach(cmd => allCmds.push({...cmd, catName: cat.cat, icon: cat.icon})));
+
+function makeCard(cmd, q) {
+  const synthHtml = buildSyntax(cmd.syn);
+  const rawEscaped = escAttr(cmd.raw);
+  const desc = q ? hilite(cmd.desc, q) : cmd.desc;
+  const ex   = cmd.ex ? (q ? hilite(cmd.ex, q) : cmd.ex) : null;
+  return `
+<div class="cmd-card" onclick="copyCmd(this,'${rawEscaped}')">
+  <div class="cmd-top">
+    <div class="cmd-syntax">${synthHtml}</div>
+    <div class="cmd-right">
+      <div class="copy-btn" onclick="copyCmd(this,'${rawEscaped}',event)">copy</div>
+    </div>
+  </div>
+  <div class="cmd-bottom">
+    <span class="desc-text">${desc}</span>
+  </div>
+  ${ex ? `<div class="cmd-example">${ex}</div>` : ''}
+</div>`;
+}
+
+function hilite(text, q) {
+  if (!q) return text;
+  const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi');
+  return text.replace(re, '<mark>$1</mark>');
+}
+
+function render(q) {
+  const sq = q.trim().toLowerCase();
+  const results = document.getElementById('results');
+  const countEl = document.getElementById('count');
+
+  if (!sq) {
+    let html = '';
+    D.forEach(cat => {
+      html += `<div class="cat">
+        <div class="cat-header">
+          <span class="cat-icon">${cat.icon}</span>
+          <span class="cat-name">${cat.cat}</span>
+          <span class="cat-count">${cat.cmds.length} commands</span>
+        </div>`;
+      cat.cmds.forEach(cmd => { html += makeCard(cmd, ''); });
+      html += '</div>';
+    });
+    results.innerHTML = html;
+    countEl.textContent = `${allCmds.length} commands · ${D.length} categories · click any to copy`;
+    return;
+  }
+
+  const matched = allCmds.filter(c =>
+    c.raw.toLowerCase().includes(sq) ||
+    c.desc.toLowerCase().includes(sq) ||
+    (c.ex && c.ex.toLowerCase().includes(sq))
+  );
+
+  countEl.textContent = `${matched.length} result${matched.length !== 1 ? 's' : ''} for "${q}"`;
+
+  if (!matched.length) {
+    results.innerHTML = `<div class="no-results"><span>¯\\_(ツ)_/¯</span>No commands found.<br>Try: "list files", "kill port", "undo commit", "compress"</div>`;
+    return;
+  }
+
+  const grouped = {};
+  matched.forEach(c => {
+    if (!grouped[c.catName]) grouped[c.catName] = {icon: c.icon, cmds:[]};
+    grouped[c.catName].cmds.push(c);
+  });
+
+  let html = '';
+  Object.keys(grouped).forEach(catName => {
+    const g = grouped[catName];
+    html += `<div class="cat">
+      <div class="cat-header">
+        <span class="cat-icon">${g.icon}</span>
+        <span class="cat-name">${catName}</span>
+        <span class="cat-count">${g.cmds.length} match${g.cmds.length !== 1 ? 'es' : ''}</span>
+      </div>`;
+    g.cmds.forEach(cmd => { html += makeCard(cmd, sq); });
+    html += '</div>';
+  });
+  results.innerHTML = html;
+}
+
+/* ──────────────────────────────────────────
+   COPY TO CLIPBOARD
+────────────────────────────────────────── */
+function copyCmd(el, cmd, event) {
+  if (event) event.stopPropagation();
+  // strip any HTML decode issues
+  const clean = cmd.replace(/\\'/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+  navigator.clipboard.writeText(clean).then(() => {
+    // update button
+    const btn = (el.classList.contains('copy-btn')) ? el : el.querySelector('.copy-btn');
+    if (btn) {
+      btn.textContent = '✓ copied';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1800);
+    }
+    // toast
+    const t = document.getElementById('toast');
+    t.textContent = '$ ' + clean;
+    t.classList.add('show');
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.remove('show'), 2200);
+  });
+}
+
+document.getElementById('search').addEventListener('input', e => render(e.target.value));
+render('');
+</script>
+</body>
+</html>
