@@ -1,6 +1,6 @@
 # Linux Dev Command Reference
 
-🔗 **Live Demo:** `YOUR_NETLIFY_LINK_HERE`
+🔗 **Live Demo:** `https://linuxcommandswithexamples.netlify.app/`
 
 ---
 
